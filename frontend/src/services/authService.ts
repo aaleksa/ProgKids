@@ -1,18 +1,10 @@
-// src/services/authService.ts
-import { auth } from "./firebase";
-import { createUserWithEmailAndPassword, sendEmailVerification, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { apiFetch } from "./api";
 
-export const registerUser = async (email: string, password: string) => {
-  const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-  await sendEmailVerification(userCredential.user);
-  return userCredential.user;
-};
+export const handleAuth = async (nickname: string, parentEmail: string, avatar: any) => {
+  const data = await apiFetch("/signup", {
+    method: "POST",
+    body: JSON.stringify({ nickname, parentEmail, avatar }),
+  });
 
-export const loginUser = async (email: string, password: string) => {
-  const userCredential = await signInWithEmailAndPassword(auth, email, password);
-  return userCredential.user;
-};
-
-export const logoutUser = async () => {
-  await signOut(auth);
+  return data.uid; // повертаємо uid
 };

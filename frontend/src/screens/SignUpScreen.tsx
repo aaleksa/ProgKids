@@ -1,11 +1,11 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, ScrollView } from "react-native";
-import { createUserWithEmailAndPassword, sendEmailVerification } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
-import { COLORS, FONTS, SPACING, BUTTONS, INPUT } from "../theme/theme";
-import { auth, db } from "../services/firebase";
-import AvatarPicker from "../components/AvatarPicker";
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import AvatarPicker from "../components/AvatarPicker";
+import { handleAuth } from "../services/authService";
+import { setUser, setLoading, setError } from "../store/userSlice";
+import { useDispatch } from "react-redux";
+import { COLORS, FONTS, SPACING, BUTTONS, INPUT } from "../theme/theme";
 
 const AVATARS = [
   require("../assets/avatar1.png"),
@@ -17,37 +17,32 @@ export default function SignUpScreen() {
   const [nickname, setNickname] = useState("");
   const [parentEmail, setParentEmail] = useState("");
   const [selectedAvatar, setSelectedAvatar] = useState(AVATARS[0]);
+
   const navigation = useNavigation<any>();
+  const dispatch = useDispatch();
 
-  const handleRegister = async () => {
-    if (!nickname || !parentEmail) return alert("Заповніть усі поля");
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(parentEmail)) return alert("Введіть коректний email батьків");
-
+  const onSubmit = async () => {
     try {
-      const password = Math.random().toString(36).slice(-8);
-      const userCredential = await createUserWithEmailAndPassword(auth, parentEmail, password);
-      await sendEmailVerification(userCredential.user);
+      dispatch(setLoading(true));
 
-      const profileData = {
+      // Викликаємо handleAuth для логіки авторизації
+      const uid = await handleAuth(nickname, parentEmail, selectedAvatar);
+
+      // Записуємо користувача у store
+      dispatch(setUser({
+        uid,
         nickname,
         parentEmail,
         avatar: selectedAvatar,
         progress: 0,
-      };
+      }));
 
-      await setDoc(doc(db, "users", userCredential.user.uid), profileData);
+      // Переходимо на ProfileScreen
+      navigation.navigate("ProfileScreen", { uid });
 
-      alert("Акаунт створено! Лист для підтвердження відправлено на email батьків.");
-
-      // 🔹 Передаємо дані профілю одразу на ProfileScreen
-      navigation.navigate("ProfileScreen", {
-        uid: userCredential.user.uid,
-        profile: profileData,
-      });
     } catch (error: any) {
-      alert(error.message);
+      dispatch(setError(error.message));
+      Alert.alert("Повідомлення", error.message);
     }
   };
 
@@ -93,24 +88,18 @@ export default function SignUpScreen() {
         />
       </View>
 
-      <Text
-        style={{
-          color: COLORS.textPrimary,
-          fontSize: FONTS.medium,
-          marginBottom: SPACING.sm,
-        }}
-      >
+      <Text style={{ color: COLORS.textPrimary, fontSize: FONTS.medium, marginBottom: SPACING.sm }}>
         Виберіть аватар:
       </Text>
 
       <AvatarPicker
-        avatars={AVATARS}            // масив з require("../assets/avatarX.png")
+        avatars={AVATARS}
         selectedAvatar={selectedAvatar}
-        onSelect={setSelectedAvatar} // встановлює вибраний аватар
+        onSelect={setSelectedAvatar}
       />
 
-      <TouchableOpacity style={BUTTONS.primary} onPress={handleRegister}>
-        <Text style={BUTTONS.text}>Зареєструватися</Text>
+      <TouchableOpacity style={BUTTONS.primary} onPress={onSubmit}>
+        <Text style={BUTTONS.text}>Зареєструватися / Увійти</Text>
       </TouchableOpacity>
     </ScrollView>
   );

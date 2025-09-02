@@ -29,12 +29,13 @@
       "favicon": "./assets/favicon.png"
     },
     "extra": {
-      "firebaseApiKey": "YOUR_API_KEY",
-      "firebaseAuthDomain": "YOUR_PROJECT.firebaseapp.com",
-      "firebaseProjectId": "YOUR_PROJECT_ID",
-      "firebaseStorageBucket": "YOUR_PROJECT.appspot.com",
-      "firebaseMessagingSenderId": "YOUR_MSG_ID",
-      "firebaseAppId": "YOUR_APP_ID"
+      "firebaseApiKey": "AIzaSyDu6ZtW2lfoTHVR8xjr653gkO6gZx400Ao",
+      "firebaseAuthDomain": "progkids-1e570.firebaseapp.com",
+      "firebaseProjectId": "progkids-1e570",
+      "firebaseStorageBucket": "progkids-1e570.firebasestorage.app",
+      "firebaseMessagingSenderId": "1021720538524",
+      "firebaseAppId": "1:1021720538524:web:e3cbbc285f9f7f0246ec59",
+      "firebaseMeasurementId": "G-QMGVGJV87J"
     }
   }
 }
